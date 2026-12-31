@@ -7,6 +7,18 @@ import { config, PUBLIC_DIR } from './config.js';
 import { ApiError } from './lib/http.js';
 import { authenticate } from './lib/auth.js';
 import authRoutes from './routes/auth.routes.js';
+import staffRoutes from './routes/staff.routes.js';
+import clientsRoutes from './routes/clients.routes.js';
+import carsRoutes from './routes/cars.routes.js';
+import servicesRoutes from './routes/services.routes.js';
+import materialsRoutes from './routes/materials.routes.js';
+import ordersRoutes from './routes/orders.routes.js';
+import notificationsRoutes from './routes/notifications.routes.js';
+import bonusRoutes from './routes/bonus.routes.js';
+import settingsRoutes from './routes/settings.routes.js';
+import analyticsRoutes from './routes/analytics.routes.js';
+import smsRoutes from './routes/sms.routes.js';
+import eventsRoutes from './routes/events.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -17,6 +29,18 @@ app.use(authenticate); // req.user для всех маршрутов, если 
 app.get('/api/health', (req, res) => res.json({ ok: true, time: new Date().toISOString() }));
 
 app.use('/api/auth', authRoutes);
+app.use('/api/staff', staffRoutes);
+app.use('/api/clients', clientsRoutes);
+app.use('/api/cars', carsRoutes);
+app.use('/api/services', servicesRoutes);
+app.use('/api/materials', materialsRoutes);
+app.use('/api/orders', ordersRoutes);
+app.use('/api/notifications', notificationsRoutes);
+app.use('/api/bonus', bonusRoutes);
+app.use('/api/settings', settingsRoutes);
+app.use('/api/analytics', analyticsRoutes);
+app.use('/api/sms', smsRoutes);
+app.use('/api/events', eventsRoutes);
 
 // Неизвестный метод API — 404 в формате JSON
 app.use('/api', (req, res, next) => next(new ApiError(404, 'Метод API не найден')));
