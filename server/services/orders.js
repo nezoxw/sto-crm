@@ -206,15 +206,17 @@ export function listOrders(user, query = {}) {
         params.push(idParam(query.mechanic_id, 'Механик'));
       }
     }
-    if (query.active === '1' || query.active === 'true') {
-      where.push(`o.status IN (${ACTIVE_STATUSES.map(() => '?').join(', ')})`);
-      params.push(...ACTIVE_STATUSES);
-    }
     if (query.search && String(query.search).trim()) {
       const q = `%${String(query.search).trim()}%`;
       where.push("(o.number LIKE ? OR c.full_name LIKE ? OR c.phone LIKE ? OR car.brand LIKE ? OR car.model LIKE ? OR IFNULL(car.plate, '') LIKE ?)");
       params.push(q, q, q, q, q, q);
     }
+  }
+
+  // Фильтр «только активные» работает для всех ролей (в том числе для клиента и механика)
+  if (query.active === '1' || query.active === 'true') {
+    where.push(`o.status IN (${ACTIVE_STATUSES.map(() => '?').join(', ')})`);
+    params.push(...ACTIVE_STATUSES);
   }
 
   if (query.status) {
@@ -528,6 +530,9 @@ export function changeStatus(orderId, payload, user) {
           comment: `Возврат при отмене заказа ${order.number}`,
         });
       }
+      // Возвращённые позиции убираем из заказа: отменённый заказ не должен
+      // выставлять клиенту материалы, которые вернулись на склад
+      if (items.length > 0) db.prepare('DELETE FROM order_materials WHERE order_id = ?').run(orderId);
       stockChanged = items.length > 0;
     }
   });
